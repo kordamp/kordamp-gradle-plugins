@@ -24,6 +24,9 @@ import org.junit.rules.TemporaryFolder
 import spock.lang.Specification
 import spock.lang.Unroll
 
+import static org.kordamp.gradle.plugin.settings.SupportedGradleVersion.GRADLE8
+import static org.kordamp.gradle.plugin.settings.SupportedGradleVersion.GRADLE9
+
 @Unroll
 class ProjectsExtensionSpec extends Specification {
     @Rule
@@ -34,22 +37,14 @@ class ProjectsExtensionSpec extends Specification {
     def setup() {
         settingsFile = testProjectDir.newFile('settings.gradle')
         settingsFile << """
-            buildscript {
-                repositories {
-                    gradlePluginPortal()
-                    flatDir { dirs ${System.getProperty('jars.dir')} }
-                }
-                dependencies {
-                    classpath "org.kordamp.gradle:base-gradle-plugin:${System.getProperty('project.version')}"
-                    classpath "org.kordamp.gradle:settings-gradle-plugin:${System.getProperty('project.version')}"
-                }
+            plugins {
+                id 'org.kordamp.gradle.settings'
             }
-            apply plugin: 'org.kordamp.gradle.settings'
             rootProject.name = 'test'
         """
     }
 
-    def "Verify two-level layout [#index]"() {
+    def "Verify two-level layout [#index] [#gradleVersion]"() {
         given:
         File docs = testProjectDir.newFolder('docs')
         File subprojects = testProjectDir.newFolder('subprojects')
@@ -69,6 +64,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -84,14 +80,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify two-level layout with explicit inclusions [#index]"() {
+    def "Verify two-level layout with explicit inclusions [#index] [#gradleVersion]"() {
         given:
         File docs = testProjectDir.newFolder('docs')
         File subprojects = testProjectDir.newFolder('subprojects')
@@ -113,6 +113,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -129,19 +130,23 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify two-level layout with prefix [#index]"() {
+    def "Verify two-level layout with prefix [#index] [#gradleVersion]"() {
         given:
         File docs = testProjectDir.newFolder('docs')
         File subprojects = testProjectDir.newFolder('subprojects')
         // guide
-        createProject(docs, 'docs-guide', naming, kotlin)
+        createProject(docs, 'guide', naming, kotlin)
         // projects
         createProject(subprojects, 'sub-project1', naming, kotlin)
         createProject(subprojects, 'sub-project2', naming, kotlin)
@@ -159,6 +164,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -168,21 +174,25 @@ class ProjectsExtensionSpec extends Specification {
         verifyOutput(result, """
             |Root project 'test'
             |+--- Project ':guide'
+            |+--- Project ':project4'
             |+--- Project ':sub-project1'
             |+--- Project ':sub-project2'
-            |+--- Project ':sub-project3'
-            |\\--- Project ':project4'
+            |\\--- Project ':sub-project3'
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify standard layout [#index]"() {
+    def "Verify standard layout [#index] [#gradleVersion]"() {
         given:
         // guide
         createBuildFile(testProjectDir.newFolder('guide'), 'guide', naming, kotlin)
@@ -199,6 +209,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -214,14 +225,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify standard layout with explicit inclusions [#index]"() {
+    def "Verify standard layout with explicit inclusions [#index] [#gradleVersion]"() {
         given:
         // guide
         createBuildFile(testProjectDir.newFolder('guide'), 'guide', naming, kotlin)
@@ -241,6 +256,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -257,14 +273,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify multi-level layout [#index]"() {
+    def "Verify multi-level layout [#index] [#gradleVersion]"() {
         given:
         // guide
         createBuildFile(testProjectDir.newFolder('guide'), 'guide', naming, kotlin)
@@ -289,6 +309,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -304,14 +325,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify multi-level layout with explicit inclusions [#index]"() {
+    def "Verify multi-level layout with explicit inclusions [#index] [#gradleVersion]"() {
         given:
         // guide
         createBuildFile(testProjectDir.newFolder('guide'), 'guide', naming, kotlin)
@@ -338,6 +363,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -354,14 +380,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify multi-level layout with autodiscovery [#index]"() {
+    def "Verify multi-level layout with autodiscovery [#index] [#gradleVersion]"() {
         given:
         testProjectDir.newFolder('build')
         testProjectDir.newFolder('gradle')
@@ -388,6 +418,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -403,14 +434,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify explicit layout [#index]"() {
+    def "Verify explicit layout [#index] [#gradleVersion]"() {
         given:
         // guide
         createBuildFile(testProjectDir.newFolder('guide'), 'guide', naming, kotlin)
@@ -431,6 +466,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -446,14 +482,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | naming | kotlin
-        1     | false  | false
-        2     | true   | false
-        3     | false  | true
-        4     | true   | true
+        index | naming | kotlin | gradleVersion
+        1 | false | false | GRADLE8
+        2 | false | false | GRADLE9
+        3 | true | false | GRADLE8
+        4 | true | false | GRADLE9
+        5 | false | true | GRADLE8
+        6 | false | true | GRADLE9
+        7 | true | true | GRADLE8
+        8 | true | true | GRADLE9
     }
 
-    def "Verify add filename transformation layout [#index]"() {
+    def "Verify add filename transformation layout [#index] [#gradleVersion]"() {
         given:
         File subprojects = testProjectDir.newFolder('subprojects')
         // projects
@@ -473,6 +513,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -487,14 +528,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | prefix | suffix
-        1     | ''     | ''
-        2     | 'p-'   | ''
-        3     | ''     | '-s'
-        4     | 'p-'   | '-s'
+        index | prefix | suffix | gradleVersion
+        1 | '' | '' | GRADLE8
+        2 | '' | '' | GRADLE9
+        3 | 'p-' | '' | GRADLE8
+        4 | 'p-' | '' | GRADLE9
+        5 | '' | '-s' | GRADLE8
+        6 | '' | '-s' | GRADLE9
+        7 | 'p-' | '-s' | GRADLE8
+        8 | 'p-' | '-s' | GRADLE9
     }
 
-    def "Verify remove filename transformation layout [#index]"() {
+    def "Verify remove filename transformation layout [#index] [#gradleVersion]"() {
         given:
         File subprojects = testProjectDir.newFolder('subprojects')
         // projects
@@ -514,6 +559,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -528,14 +574,18 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | prefix | suffix
-        1     | ''     | ''
-        2     | 'p-'   | ''
-        3     | ''     | '-s'
-        4     | 'p-'   | '-s'
+        index | prefix | suffix | gradleVersion
+        1 | '' | '' | GRADLE8
+        2 | '' | '' | GRADLE9
+        3 | 'p-' | '' | GRADLE8
+        4 | 'p-' | '' | GRADLE9
+        5 | '' | '-s' | GRADLE8
+        6 | '' | '-s' | GRADLE9
+        7 | 'p-' | '-s' | GRADLE8
+        8 | 'p-' | '-s' | GRADLE9
     }
 
-    def "Verify exclude project2 [#index]"() {
+    def "Verify exclude project2 [#index] [#gradleVersion]"() {
         given:
         File subprojects = testProjectDir.newFolder('subprojects')
         createProject(subprojects, 'project1', false, false)
@@ -551,6 +601,7 @@ class ProjectsExtensionSpec extends Specification {
             }
         """
         BuildResult result = GradleRunner.create()
+            .withGradleVersion(gradleVersion.version)
             .withPluginClasspath()
             .withProjectDir(testProjectDir.root)
             .withArguments('projects')
@@ -564,10 +615,13 @@ class ProjectsExtensionSpec extends Specification {
         """)
 
         where:
-        index | exclusion
-        1     | 'project2'
-        2     | '**/project2'
-        3     | '**/*t2'
+        index | exclusion | gradleVersion
+        1 | 'project2' | GRADLE8
+        2 | 'project2' | GRADLE9
+        3 | '**/project2' | GRADLE8
+        4 | '**/project2' | GRADLE9
+        5 | '**/*t2' | GRADLE8
+        6 | '**/*t2' | GRADLE9
     }
 
     private void verifyOutput(BuildResult result, String input) {

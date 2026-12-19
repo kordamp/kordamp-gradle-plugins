@@ -67,7 +67,7 @@ class SourceStatsTask extends DefaultTask {
 
     @TaskAction
     void computeLoc() {
-        if (!reportDir) reportDir = project.file("${project.reporting.baseDir.path}/stats")
+        if (!reportDir) reportDir = project.file("${project.reporting.baseDirectory.get().asFile.path}/stats")
         if (!xmlReport) xmlReport = project.file("${reportDir}/${project.name}.xml")
         reportDir.mkdirs()
 

@@ -24,6 +24,8 @@ dependencies {
 }
 
 integrationTest {
+    useJUnitPlatform()
+    include '**/*Spec.class'
     dependsOn(project(':base-gradle-plugin').jar, jar)
     systemProperty 'project.version', project.version
     systemProperty 'jars.dir', [

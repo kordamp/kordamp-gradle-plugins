@@ -52,7 +52,7 @@ class AggregateSourceStatsReportTask extends DefaultTask {
     @TaskAction
     @CompileDynamic
     void computeAggregate() {
-        if (!reportDir) reportDir = project.file("${project.reporting.baseDir.path}/stats")
+        if (!reportDir) reportDir = project.file("${project.reporting.baseDirectory.get().asFile.path}/stats")
         if (!xmlReport) xmlReport = project.file("${reportDir}/aggregate-${project.name}.xml")
         reportDir.mkdirs()
 

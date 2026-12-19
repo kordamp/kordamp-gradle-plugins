@@ -39,7 +39,7 @@ class AggregateLicenseReportTask extends DefaultTask {
     @Optional @OutputDirectory File reportDir
 
     AggregateLicenseReportTask() {
-        reportDir = project.file("${project.reporting.baseDir.path}/license")
+        reportDir = project.file("${project.reporting.baseDirectory.get().asFile.path}/license")
     }
 
     @TaskAction

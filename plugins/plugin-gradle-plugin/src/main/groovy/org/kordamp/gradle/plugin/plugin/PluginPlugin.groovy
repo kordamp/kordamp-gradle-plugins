@@ -17,9 +17,6 @@
  */
 package org.kordamp.gradle.plugin.plugin
 
-import com.gradle.publish.PluginBundleExtension
-import com.gradle.publish.PluginConfig
-import com.gradle.publish.PublishPlugin
 import groovy.transform.CompileDynamic
 import groovy.transform.CompileStatic
 import org.gradle.api.Action
@@ -41,7 +38,6 @@ import javax.inject.Named
 
 import static org.kordamp.gradle.listener.ProjectEvaluationListenerManager.addProjectEvaluatedListener
 import static org.kordamp.gradle.util.PluginUtils.resolveConfig
-import static org.kordamp.gradle.util.StringUtils.isBlank
 import static org.kordamp.gradle.util.StringUtils.isNotBlank
 
 /**
@@ -73,7 +69,7 @@ class PluginPlugin extends AbstractKordampPlugin {
 
         BasePlugin.applyIfMissing(project)
         project.pluginManager.apply(JavaGradlePluginPlugin)
-        project.pluginManager.apply(PublishPlugin)
+        project.pluginManager.apply('com.gradle.plugin-publish')
 
         project.tasks.register('listPluginDescriptors', ListPluginDescriptorsTask.class,
             new Action<ListPluginDescriptorsTask>() {
@@ -85,7 +81,7 @@ class PluginPlugin extends AbstractKordampPlugin {
 
         addProjectEvaluatedListener(project, new PublishingProjectEvaluatedListener())
 
-        // Must execute after JavaGradlePluginPlugin|PublishPlugin
+        // Must execute after JavaGradlePluginPlugin|com.gradle.plugin-publish
         // because ${plugin.name}PluginMarkerMaven is created explicitly and not with `maybeCreate`.
         project.afterEvaluate {
             ProjectConfigurationExtension config = resolveConfig(project)
@@ -105,7 +101,6 @@ class PluginPlugin extends AbstractKordampPlugin {
             ProjectConfigurationExtension config = resolveConfig(project)
 
             GradlePluginDevelopmentExtension gpdExt = project.extensions.findByType(GradlePluginDevelopmentExtension)
-            PluginBundleExtension pbExt = project.extensions.findByType(PluginBundleExtension)
 
             project.tasks.named('listPluginDescriptors', ListPluginDescriptorsTask.class,
                 new Action<ListPluginDescriptorsTask>() {
@@ -114,28 +109,13 @@ class PluginPlugin extends AbstractKordampPlugin {
                     }
                 })
 
-            if (isBlank(pbExt.website) && isNotBlank(config.info.url)) {
-                pbExt.website = config.info.url
+            // plugin-publish 1.x+ reads portal metadata from the gradlePlugin {} block
+            if (!gpdExt.website.present && isNotBlank(config.info.url)) {
+                gpdExt.website.set(config.info.url)
             }
-            if (isBlank(pbExt.vcsUrl)) {
-                pbExt.vcsUrl = config.info.resolveScmLink()
-            }
-            if (isBlank(pbExt.description)) {
-                pbExt.description = config.info.description
-            }
-            if (!pbExt.tags) {
-                pbExt.tags = config.info.tags
-            }
-
-            if (isBlank(pbExt.mavenCoordinates.groupId)) {
-                pbExt.mavenCoordinates.groupId = project.group
-            }
-            if (isBlank(pbExt.mavenCoordinates.artifactId)) {
-                pbExt.mavenCoordinates.artifactId = project.name
-            }
-
-            if (isBlank(pbExt.mavenCoordinates.version)) {
-                pbExt.mavenCoordinates.version = project.version
+            if (!gpdExt.vcsUrl.present) {
+                String vcsUrl = config.info.resolveScmLink()
+                if (isNotBlank(vcsUrl)) gpdExt.vcsUrl.set(vcsUrl)
             }
 
             config.plugins.plugins.values().each { plugin ->
@@ -146,13 +126,7 @@ class PluginPlugin extends AbstractKordampPlugin {
                 pd.displayName = plugin.displayName ?: config.info.description
                 pd.description = plugin.description ?: config.info.description
                 pd.implementationClass = plugin.implementationClass
-
-                PluginConfig pc = pbExt.plugins.maybeCreate(pluginName)
-                pc.id = plugin.id
-                pc.displayName = plugin.displayName ?: config.info.description
-                pc.description = plugin.description ?: config.info.description
-                pc.tags = plugin.resolveTags(config)
-                pc.version = project.version
+                pd.tags.set(plugin.resolveTags(config))
             }
 
         }
