@@ -30,8 +30,6 @@ import org.gradle.api.component.AdhocComponentWithVariants
 import org.gradle.api.component.SoftwareComponent
 import org.gradle.api.component.SoftwareComponentContainer
 import org.gradle.api.file.FileTree
-import org.gradle.api.internal.artifacts.dsl.LazyPublishArtifact
-import org.gradle.api.internal.project.ProjectInternal
 import org.gradle.api.plugins.internal.JavaConfigurationVariantMapping
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskProvider
@@ -169,8 +167,16 @@ class PluginUtils {
                                             Project project,
                                             boolean addAttributes = true,
                                             String scope = 'runtime') {
-        Configuration variant = project.configurations.maybeCreate(feature.uncapitalize() + 'Elements')
-        variant.visible = false
+        // com.gradle.plugin-publish (1.x+) enables Gradle's own `withSourcesJar()` / `withJavadocJar()`,
+        // which expose 'sourcesElements' / 'javadocElements'. Adding a second variant with the same
+        // attributes makes the publication invalid, so leave those variants to Gradle.
+        if (addAttributes && classifier in ['sources', 'javadoc'] &&
+            project.pluginManager.hasPlugin('com.gradle.plugin-publish')) {
+            return project.configurations.findByName(classifier + 'Elements')
+        }
+
+        String variantName = feature.uncapitalize() + 'Elements'
+        Configuration variant = project.configurations.maybeCreate(variantName)
         variant.description = feature + ' elements.'
         variant.canBeResolved = false
         variant.canBeConsumed = true
@@ -181,21 +187,12 @@ class PluginUtils {
             variant.attributes.attribute(DocsType.DOCS_TYPE_ATTRIBUTE, project.objects.named(DocsType, classifier))
         }
 
-        variant.outgoing.artifact(lazyPublishArtifact(jarProvider, (ProjectInternal) project))
+        variant.outgoing.artifact(jarProvider)
         AdhocComponentWithVariants component = findJavaComponent(project.components)
         if (component != null) {
             component.addVariantsFromConfiguration(variant, new JavaConfigurationVariantMapping(scope, true))
         }
 
         return variant
-    }
-
-    @CompileDynamic
-    private static LazyPublishArtifact lazyPublishArtifact(TaskProvider<Jar> jarProvider, ProjectInternal project) {
-        if (!isGradle8Compatible()) {
-            return new LazyPublishArtifact(jarProvider, project.fileResolver)
-        } else {
-            return new LazyPublishArtifact(jarProvider, project.fileResolver, project.taskDependencyFactory)
-        }
     }
 }

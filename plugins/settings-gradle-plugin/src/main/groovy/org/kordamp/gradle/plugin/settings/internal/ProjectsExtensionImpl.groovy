@@ -245,7 +245,10 @@ class ProjectsExtensionImpl implements ProjectsExtension {
     }
 
     private void processTwoLevelLayout() {
-        if (directories.get()) {
+        boolean hasDirectories = directories.get()
+        boolean hasPrefixed = directoriesWithPrefixSuffix.get()
+
+        if (hasDirectories) {
             for (String parentDirName : directories.get()) {
                 File parentDir = new File(settings.rootDir, parentDirName)
                 if (!parentDir.exists()) {
@@ -255,7 +258,8 @@ class ProjectsExtensionImpl implements ProjectsExtension {
 
                 doProcessTwoLevelLayout(parentDir)
             }
-        } else if(directoriesWithPrefixSuffix.get()) {
+        }
+        if (hasPrefixed) {
             Map<String, String> dirs = directoriesWithPrefixSuffix.get()
             for (String parentDirName : dirs.keySet()) {
                 File parentDir = new File(settings.rootDir, parentDirName)
@@ -266,7 +270,8 @@ class ProjectsExtensionImpl implements ProjectsExtension {
 
                 doProcessTwoLevelLayout(parentDir, dirs.get(parentDirName))
             }
-        } else {
+        }
+        if (!hasDirectories && !hasPrefixed) {
             settings.settingsDir.eachDir { File parentDir ->
                 if (!skipDirectoryDiscoveryFor(parentDir)) {
                     doProcessTwoLevelLayout(parentDir)
@@ -343,6 +348,7 @@ class ProjectsExtensionImpl implements ProjectsExtension {
 
     private void doProcessTwoLevelLayout(File parentDir, String prefixSuffix = null) {
         parentDir.eachDir { File projectDir ->
+            if (!isBlank(prefixSuffix) && !projectDir.name.startsWith(prefixSuffix)) return
             if (isProjectExcluded("${projectDir.parentFile.name}/${projectDir.name}", projectDir.name)) return
 
             File buildFile = resolveBuildFile(projectDir, projectDir.name)

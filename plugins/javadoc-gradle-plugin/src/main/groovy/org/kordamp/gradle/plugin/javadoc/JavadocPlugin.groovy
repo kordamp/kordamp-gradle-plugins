@@ -22,6 +22,7 @@ import groovy.transform.CompileStatic
 import org.gradle.api.Action
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
+import org.gradle.api.artifacts.Configuration
 import org.gradle.api.plugins.AppliedPlugin
 import org.gradle.api.plugins.JavaBasePlugin
 import org.gradle.api.publish.PublishingExtension
@@ -213,7 +214,8 @@ class JavadocPlugin extends AbstractKordampPlugin {
                         t.description = 'Generates Javadoc API documentation'
                         t.destinationDir = project.file("${project.buildDir}/docs/javadoc")
                         t.source = config.docs.javadoc.empty ? [] : resolveAllSource(project)
-                        t.classpath += project.configurations.findByName('optional')
+                        Configuration optional = project.configurations.findByName('optional')
+                        if (optional) t.classpath += optional
                         t.options.footer = "Copyright &copy; ${config.info.copyrightYear} ${config.info.getAuthors().join(', ')}. All rights reserved."
                         config.docs.javadoc.applyTo(t)
                         if (JavaVersion.current().isJava8Compatible()) {
@@ -236,7 +238,8 @@ class JavadocPlugin extends AbstractKordampPlugin {
                     t.description = 'Generates Javadoc API documentation'
                     t.destinationDir = project.file("${project.buildDir}/docs/javadoc")
                     t.source = config.docs.javadoc.empty ? [] : project.sourceSets.main.allJava
-                    t.classpath += project.configurations.findByName('optional')
+                    Configuration optional = project.configurations.findByName('optional')
+                        if (optional) t.classpath += optional
                     config.docs.javadoc.applyTo(t)
                     t.options.footer = "Copyright &copy; ${config.info.copyrightYear} ${config.info.getAuthors().join(', ')}. All rights reserved."
                     if (JavaVersion.current().isJava8Compatible()) {

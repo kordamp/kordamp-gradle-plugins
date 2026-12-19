@@ -25,7 +25,7 @@ import org.gradle.api.artifacts.Configuration
 import org.gradle.api.attributes.AttributeContainer
 import org.gradle.api.attributes.Usage
 import org.gradle.api.plugins.AppliedPlugin
-import org.gradle.api.plugins.JavaPluginConvention
+import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.javadoc.Javadoc
@@ -257,7 +257,7 @@ class JavaProjectPlugin extends AbstractKordampPlugin {
                     }
                 })
 
-                project.convention.getPlugin(JavaPluginConvention)
+                project.extensions.getByType(JavaPluginExtension)
                     .sourceSets.all(new Action<SourceSet>() {
                     @Override
                     void execute(SourceSet sourceSet) {

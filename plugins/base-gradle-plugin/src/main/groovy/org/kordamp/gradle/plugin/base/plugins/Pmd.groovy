@@ -21,7 +21,6 @@ import groovy.transform.CompileDynamic
 import groovy.transform.CompileStatic
 import org.gradle.api.Project
 import org.gradle.api.file.FileCollection
-import org.gradle.api.plugins.quality.TargetJdk
 import org.kordamp.gradle.plugin.base.ProjectConfigurationExtension
 import org.kordamp.gradle.plugin.base.internal.DefaultVersions
 
@@ -105,7 +104,6 @@ class Pmd extends AbstractQualityFeature {
         sourceSetName = sourceSetName == 'aggregatePmd' ? 'aggregate' : sourceSetName
         FileCollection specificRuleSetFiles = resolveRuleSetFiles(ruleSetFiles, ruleSetFilesSet, sourceSetName)
         pmdTask.enabled = enabled && !specificRuleSetFiles.empty && specificRuleSetFiles.files.every { it.exists() }
-        pmdTask.targetJdk = TargetJdk.VERSION_1_7
         pmdTask.ruleSetFiles = specificRuleSetFiles
         pmdTask.ignoreFailures = getIgnoreFailures()
         pmdTask.incrementalAnalysis.set(incrementalAnalysis)

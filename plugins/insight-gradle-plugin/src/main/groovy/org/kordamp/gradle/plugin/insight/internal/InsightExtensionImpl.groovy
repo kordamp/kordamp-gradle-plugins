@@ -56,7 +56,7 @@ class InsightExtensionImpl implements InsightExtension {
 
         this.enabled = objects.property(Boolean).convention(Providers.<Boolean> notDefined())
         this.resolvedEnabled = booleanProvider(providers, 'INSIGHT_ENABLED', 'insight.enabled', enabled, true)
-        this.colors = objects.newInstance(ColorsImpl, objects, settings.gradle)
+        this.colors = objects.newInstance(ColorsImpl, objects)
     }
 
     @Override

@@ -1,0 +1,70 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Copyright 2018-2025 Andres Almiray.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+plugins {
+    id 'groovy'
+}
+
+config {
+    publishing {
+        enabled = false
+    }
+    docs {
+        groovydoc { enabled = false }
+        javadoc { enabled = false }
+    }
+}
+
+def pluginModules = rootProject.subprojects.findAll { it.projectDir.parentFile.name == 'plugins' }
+
+// one resolvable classpath per plugin: the plugin jar plus its own runtime dependencies
+pluginModules.each { Project p ->
+    configurations.create("smoke_${p.name}") {
+        canBeConsumed = false
+        canBeResolved = true
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+        }
+    }
+    dependencies.add("smoke_${p.name}", p)
+}
+
+dependencies {
+    testImplementation gradleTestKit()
+    testImplementation platform("org.spockframework:spock-bom:$spockVersion")
+    testImplementation("org.spockframework:spock-core") {
+        exclude group: 'org.hamcrest', module: 'hamcrest-core'
+    }
+}
+
+test {
+    useJUnitPlatform()
+    dependsOn(pluginModules.collect { it.tasks.named('jar') })
+    doFirst {
+        File dir = layout.buildDirectory.dir('smoke-classpaths').get().asFile
+        dir.mkdirs()
+        pluginModules.each { Project p ->
+            new File(dir, "${p.name}.txt").text = configurations.getByName("smoke_${p.name}").files
+                .collect { it.absolutePath }.join(File.pathSeparator)
+        }
+        systemProperty 'smoke.classpaths.dir', dir.absolutePath
+    }
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

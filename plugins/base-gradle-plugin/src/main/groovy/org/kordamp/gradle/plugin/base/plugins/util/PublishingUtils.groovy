@@ -198,43 +198,43 @@ class PublishingUtils {
 
         if (project.configurations.findByName('testRuntime')) {
             project.configurations.findByName('testRuntime')
-                .allDependencies.findAll(filter)
+                .allDependencies.toList().findAll(filter)
                 .each(processDependency.curry(testDependencies))
         }
 
         if (project.configurations.findByName('compileOnly')) {
             project.configurations.findByName('compileOnly')
-                .allDependencies.findAll(filter)
+                .allDependencies.toList().findAll(filter)
                 .each(processDependency.curry(providedDependencies))
         }
 
         if (project.configurations.findByName('api')) {
             project.configurations.findByName('api')
-                .allDependencies.findAll(filter)
+                .allDependencies.toList().findAll(filter)
                 .each(processDependency.curry(compileDependencies))
         }
 
         if (project.configurations.findByName('implementation')) {
             project.configurations.findByName('implementation')
-                .allDependencies.findAll(filter)
+                .allDependencies.toList().findAll(filter)
                 .each(processDependency.curry(runtimeDependencies))
         }
 
         if (project.configurations.findByName('runtimeOnly')) {
             project.configurations.findByName('runtimeOnly')
-                .allDependencies.findAll(filter)
+                .allDependencies.toList().findAll(filter)
                 .each(processDependency.curry(runtimeDependencies))
         }
 
         if (project.configurations.findByName('testImplementation')) {
             project.configurations.findByName('testImplementation')
-                .allDependencies.findAll(filter)
+                .allDependencies.toList().findAll(filter)
                 .each(processDependency.curry(testDependencies))
         }
 
         if (project.configurations.findByName('testRuntimeOnly')) {
             project.configurations.findByName('testRuntimeOnly')
-                .allDependencies.findAll(filter)
+                .allDependencies.toList().findAll(filter)
                 .each(processDependency.curry(testDependencies))
         }
 
